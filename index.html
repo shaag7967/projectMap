@@ -181,10 +181,11 @@ function sample(){
     else{i.estimated=r()>.2;if(!i.estimated)i.estimate=3}
     issues.push(i);
   }
-  /* spread done tasks fairly evenly over the sprints so far (the active one is only half through), some carried over two sprints */
-  const load=[0,0,0,0,0,0,0,0];load[A]=8;
+  /* spread done tasks over the sprints so far with a varying pace (holidays, sick days, a good run),
+     the active one is only half through; some carried over two sprints */
+  const pace=[0,.6,1.3,.65,1.5,.8,1.2,.45],load=pace.map(()=>0);
   for(const i of issues.filter(i=>i.cat==='done').sort((a,b)=>b.estimate-a.estimate)){
-    let k=1;for(let j=2;j<=A;j++)if(load[j]<load[k])k=j;load[k]+=i.estimate+(r()-.5)*3;
+    let k=1;for(let j=2;j<=A;j++)if(load[j]/pace[j]<load[k]/pace[k])k=j;load[k]+=i.estimate;
     i.sprints=k>1&&r()<.2?[id(k-1),id(k)]:[id(k)]}
   /* open tasks: a few into the active sprint, about one velocity into the next, the rest stays in the backlog */
   let a1=0,a2=0;for(const i of issues.filter(i=>i.cat==='todo')){if(a1<5){i.sprints=[id(A)];a1+=i.estimate}else if(a2<20){i.sprints=[id(A+1)];a2+=i.estimate}}
