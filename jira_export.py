@@ -135,6 +135,13 @@ def export(jira, jql, sp_fields, sprint_field, default_estimate):
     return tasks, order
 
 
+def positive(v):
+    n = int(v)
+    if n < 1:
+        raise argparse.ArgumentTypeError("must be at least 1")
+    return n
+
+
 def parse_args():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument("--jql", required=True, help="which tickets; epics are left out automatically")
@@ -143,6 +150,10 @@ def parse_args():
     a.add_argument("--sprint-field", help="field ID of the sprint field; default: automatic")
     a.add_argument("--default-estimate", type=float, default=3,
                    help="assumed value for tasks without story points (shown hatched)")
+    a.add_argument("--velocity-sprints", type=positive, default=3,
+                   help="closed sprints averaged for the velocity (default: %(default)s)")
+    a.add_argument("--range-sprints", type=positive,
+                   help="closed sprints the forecast range picks the best/worst from (default: max(8, 2 x velocity sprints))")
     a.add_argument("--out", default="data/project.json", help="output file (default: %(default)s)")
     return a.parse_args()
 
@@ -159,6 +170,8 @@ def main():
 
     data = {"project": args.name, "unit": "SP", "jiraUrl": jira.base,
             "generated": dt.datetime.now().strftime("%d %b %Y %H:%M"),
+            "forecast": {"velocitySprints": args.velocity_sprints,
+                         **({"rangeSprints": args.range_sprints} if args.range_sprints else {})},
             "sprints": sprints, "issues": tasks}
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)

@@ -92,7 +92,7 @@ pre{overflow-x:auto;background:var(--bg);border:1px solid var(--line);border-rad
     <figure class="fc">
       <h3>Forecast for the whole project</h3>
       <div class="fig" id="fc"><svg id="fcs" aria-label="Burn-up chart with completion forecast"></svg></div>
-      <figcaption>Green: story points done. Dashed: forecast at average velocity. Band: range from the average of the worst 3 to the best 3 of the last 8 sprints. Scope as of today.</figcaption>
+      <figcaption>Green: story points done. Dashed: forecast at average velocity. Band: range from the average of the worst <span class="vn">3</span> to the best <span class="vn">3</span> of the last <span class="vm">8</span> sprints. Scope as of today.</figcaption>
     </figure>
   </div>
   <div class="bar">
@@ -122,7 +122,7 @@ pre{overflow-x:auto;background:var(--bg);border:1px solid var(--line);border-rad
     <h2>How to read the map</h2>
     <p>Each tile is a task; its area matches its story points. Epics form the groups; tasks without an epic sit in their own dashed group. Click a group name to zoom in.</p>
     <p><b>Colour:</b> green = done, blue = in progress, grey = to do. Hatched = no story points yet (a default value is assumed). In the percentages, a task in progress counts as half done; the forecast counts only finished tasks.</p>
-    <p><b>Forecast:</b> open story points divided by the average velocity of the last 3 closed sprints, counted in whole sprints from the end of the active one. The range uses the average of the 3 best and the 3 worst of the last 8 sprints. If the scope grows, the date moves.</p>
+    <p><b>Forecast:</b> story points not yet finished divided by the average velocity of the last <span class="vn">3</span> closed sprints, counted in whole sprints from the end of the active one. The range uses the average of the <span class="vn">3</span> best and the <span class="vn">3</span> worst of the last <span class="vm">8</span> sprints. If the scope grows, the date moves. The number of sprints is set with <code>jira_export.py --velocity-sprints / --range-sprints</code> or, to try it out, in the address: <code>?velocity=5&amp;range=10</code>.</p>
     <p><b>Highlight sprint:</b> the map always shows the whole project; the tasks of the selected sprint get a yellow outline. A dashed outline means the task was in that sprint but continued in a later one.</p>
     <details>
       <summary>Load your own data</summary>
@@ -208,13 +208,24 @@ function sprintStats(){
     return{...s,k,plan:sum(m,i=>i.estimate),done:sum(own.filter(i=>i.cat==='done'),i=>i.estimate),part:sum(own.filter(i=>i.cat==='doing'),i=>i.estimate*i.progress),mv:sum(m.filter(i=>last(i)!==k),i=>i.estimate)}});
 }
 
+/* How many closed sprints go into the forecast: address (?velocity=5&range=10) before data file before default.
+   n = sprints for the velocity, m = window for the range (best n / worst n of the last m). */
+function windows(){
+  const p=new URLSearchParams(location.search),f=D.forecast||{};
+  const int=(v,d)=>{v=parseInt(v,10);return v>=1&&v<=52?v:d};
+  const pn=int(p.get('velocity'),0),pm=int(p.get('range'),0);
+  const n=pn||int(f.velocitySprints,3),m=Math.max(n,pm||int(f.rangeSprints,Math.max(8,2*n)));
+  return{n,m,url:!!(pn||pm)};
+}
+
 /* Forecast for the whole team and project, independent of filters. Only finished tasks count, like the velocity. */
 function forecast(){
   const all=D.issues,T=sum(all,i=>i.estimate),Dn=sum(all.filter(i=>i.cat==='done'),i=>i.estimate),rest=Math.max(0,T-Dn),st=sprintStats();
-  const closed=st.filter(s=>s.state==='closed'),c=closed.slice(-3);
-  const f={T,Dn,rest,st,closed};if(!c.length)return f;
+  const{n:N,m:M,url}=windows();
+  const closed=st.filter(s=>s.state==='closed'),c=closed.slice(-N);
+  const f={T,Dn,rest,st,closed,N,M,url};if(!c.length)return f;
   const mean=a=>sum(a,v=>v)/a.length,vs=c.map(s=>s.done),avg=mean(vs);
-  const w=closed.slice(-8).map(s=>s.done).sort((a,b)=>a-b),k=Math.min(3,w.length);   // best 3 / worst 3 of the last 8
+  const w=closed.slice(-M).map(s=>s.done).sort((a,b)=>a-b),k=Math.min(N,w.length);   // best N / worst N of the last M
   const cur=st.find(s=>s.state==='active')||closed[closed.length-1];
   const starts=st.map(s=>pd(s.start)).filter(Boolean),len=starts.length>1?Math.round((starts[starts.length-1]-starts[starts.length-2])/DAY):14;
   const end=v=>{if(v<=0||!pd(cur.end))return null;const n=Math.max(1,Math.ceil(rest/v));return{n,d:addDays(pd(cur.end),(n-(cur.state==='active'?1:0))*len)}};
@@ -236,7 +247,6 @@ function setData(d){
   const lbl={active:'active',closed:'closed',future:'planned'};
   $('#spr').innerHTML='<option value="">None</option>'+[...d.sprints].reverse().map(s=>`<option value="${esc(s.id)}">${esc(s.name)} (${lbl[s.state]||esc(s.state)})</option>`).join('')+'<option value="none">No sprint (backlog)</option>';
   spr='';$('#spr').value='';
-  $('#src').textContent=d.sample?'Sample data (fictional project). jira_export.py provides the real data.':`As of ${d.generated||'unknown'}`;
   readHash();render();
 }
 
@@ -286,6 +296,9 @@ function drawForecast(){
 
 function render(){
   F=forecast();const st=F.st;kpis();drawForecast();sprintInfo(st);
+  document.querySelectorAll('.vn').forEach(e=>e.textContent=F.N);document.querySelectorAll('.vm').forEach(e=>e.textContent=F.M);
+  $('#src').textContent=(D.sample?'Sample data (fictional project). jira_export.py provides the real data.':`As of ${D.generated||'unknown'}`)
+    +(F.url?` · Forecast from the address: velocity of the last ${F.N}, range from the last ${F.M} sprints.`:'');
   const box=$('#map'),W=box.clientWidth,H=box.clientHeight;
   const by=new Map();
   for(const i of D.issues){if(!by.has(i.epic))by.set(i.epic,{key:i.epic,name:i.epicName,children:[]});by.get(i.epic).children.push(i)}

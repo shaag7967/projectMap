@@ -56,6 +56,8 @@ That works the same in bash, PowerShell and cmd.
 
 The story point and sprint fields are detected automatically. Options:
 - `--sp-field` / `--sprint-field customfield_XXXXX`: only needed if automatic detection fails
+- `--velocity-sprints 3`: closed sprints averaged for the velocity
+- `--range-sprints 8`: closed sprints the forecast range is taken from (default: 8, or twice the velocity sprints if that is more)
 
 Writes `data/project.json`. Best run daily via cron or CI.
 
@@ -63,9 +65,12 @@ Writes `data/project.json`. Best run daily via cron or CI.
 
 - A task belongs to every sprint it was in. It counts as done only in the last one.
 - Highlighting a sprint outlines its tasks; a dashed outline means the task continued in a later sprint.
-- Velocity = average story points done in the last 3 closed sprints.
+- Velocity = average story points done in the last N closed sprints (default 3, `--velocity-sprints`).
 - Forecast = story points not yet finished ÷ velocity (tasks in progress count as open, consistent with the velocity), rounded up to whole sprints, counted from the end of the active sprint.
-- Range = the same calculation with the average of the best 3 and of the worst 3 of the last 8 closed sprints.
+- Range = the same calculation with the average of the best N and of the worst N of the last M closed sprints
+  (default M = 8, `--range-sprints`).
+- To try other values without exporting again, add them to the address: `index.html?velocity=5&range=10`.
+  The page then says so in the line below the map.
 - The forecast always covers the whole project and team.
 
 ## Viewing
