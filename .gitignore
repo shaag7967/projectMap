@@ -1,0 +1,8 @@
+# Real Jira data (task titles, people): never commit
+data/
+
+# Secrets, e.g. JIRA_TOKEN
+.env
+
+__pycache__/
+*.pyc
