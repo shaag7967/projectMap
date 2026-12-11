@@ -7,7 +7,9 @@ Access via environment variables:
   JIRA_TOKEN   API token from https://id.atlassian.com/manage-profile/security/api-tokens
 
 Example:
-  python3 jira_export.py --jql 'project = KP AND fixVersion = "2.0"' --name "Customer Portal 2.0"
+  python3 jira_export.py --jql "project = KP AND fixVersion = '2.0'" --name "Customer Portal 2.0"
+  (JQL in double quotes, values in single quotes: works in bash, PowerShell and cmd.
+   On Windows set the variables with  $env:JIRA_URL = "..."  (PowerShell) or  set JIRA_URL=...  (cmd).)
 
 Effort   = story points (field is detected automatically, otherwise --sp-field).
 Status   = from the status category: done, doing (in progress) or todo.

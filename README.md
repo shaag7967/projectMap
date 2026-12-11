@@ -23,12 +23,36 @@ No build step; D3 and the fonts are bundled in `vendor/`, so the page loads noth
 
 ## Fetching data from Jira Cloud
 
+Create an API token at https://id.atlassian.com/manage-profile/security/api-tokens with
+"Create API token" (not "with scopes": scoped tokens need a different API address).
+`JIRA_EMAIL` is the email address you log in to Atlassian with. Treat the token like a password.
+
+**Linux / macOS (bash, zsh)**
 ```bash
 export JIRA_URL=https://company.atlassian.net
 export JIRA_EMAIL=me@company.com
-export JIRA_TOKEN=...   # https://id.atlassian.com/manage-profile/security/api-tokens
-python3 jira_export.py --jql 'project = KP AND fixVersion = "2.0"' --name "Customer Portal 2.0"
+export JIRA_TOKEN=...
+python3 jira_export.py --jql "project = KP AND fixVersion = '2.0'" --name "Customer Portal 2.0"
 ```
+
+**Windows PowerShell**
+```powershell
+$env:JIRA_URL = "https://company.atlassian.net"
+$env:JIRA_EMAIL = "me@company.com"
+$env:JIRA_TOKEN = "..."
+python jira_export.py --jql "project = KP AND fixVersion = '2.0'" --name "Customer Portal 2.0"
+```
+
+**Windows Command Prompt (cmd)**
+```bat
+set JIRA_URL=https://company.atlassian.net
+set JIRA_EMAIL=me@company.com
+set JIRA_TOKEN=...
+python jira_export.py --jql "project = KP AND fixVersion = '2.0'" --name "Customer Portal 2.0"
+```
+
+Put the whole JQL in double quotes and use single quotes for values inside it (JQL accepts both).
+That works the same in bash, PowerShell and cmd.
 
 The story point and sprint fields are detected automatically. Options:
 - `--sp-field` / `--sprint-field customfield_XXXXX`: only needed if automatic detection fails
