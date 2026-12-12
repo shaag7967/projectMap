@@ -6,30 +6,15 @@
 <title>Project map</title>
 <link rel="stylesheet" href="vendor/fonts/fonts.css">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1012);--ink:light-dark(#121316,#ececea);--mute:light-dark(#5a5e66,#9b9fa7);--line:light-dark(#dcdcd8,#2a2c31);--panel:light-dark(#f3f3f1,#17181b);--track:light-dark(#d8d9d6,#33363c);--mintink:light-dark(#0c3a22,#b8f5d0);--mintbg:light-dark(#b8f5d0,#15241b);--board:#1b1c20;--open:#3c4048;--done:#1d8a52;--doing:#2f6bd0;--hl:#ffd166}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1012);--ink:light-dark(#121316,#ececea);--mute:light-dark(#5a5e66,#9b9fa7);--line:light-dark(#dcdcd8,#2a2c31);--panel:light-dark(#f3f3f1,#17181b);--track:light-dark(#d8d9d6,#33363c);--board:#1b1c20;--open:#3c4048;--done:#1d8a52;--doing:#2f6bd0;--hl:#ffd166}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 .band{padding:clamp(20px,3vw,40px) max(3vw,16px);max-width:1480px;margin:0 auto}
-h1,h2,.num{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em}
-h1{font-size:clamp(28px,3.6vw,44px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+h1,h2{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em}
+h1{font-size:clamp(28px,3.6vw,44px);line-height:1.05;margin:0 0 18px;text-wrap:balance}
 h2{font-size:24px;line-height:1.1;margin:0 0 4px}
-.sub{color:var(--mute);margin:0;max-width:75ch}
-.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:16px;margin:20px 0 18px;align-items:stretch}
-.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.kpi{background:var(--panel);border-radius:10px;padding:12px 14px}
-.kpi.main{background:var(--mintbg);color:var(--mintink)}
-.num{font-size:clamp(24px,2.8vw,34px);font-weight:700;line-height:1.05;white-space:nowrap}
-.kpi.main .num{font-size:clamp(28px,3.4vw,42px)}
-.kpi .l{font-size:14px;opacity:.8}
-.d{font-size:14px}
-.fc{margin:0;background:var(--panel);border-radius:10px;padding:12px 14px 10px;display:flex;flex-direction:column}
-.fc h3{font:600 15px Inter,sans-serif;margin:0}
-.fig{position:relative;flex:1;min-height:250px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-.fig text{font:13px Inter,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
-.fig text.k{fill:var(--ink);font-weight:600}
-.fc figcaption{font-size:13px;color:var(--mute)}
 .bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:10px}
 select,input[type=search]{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 10px;max-width:100%}
 button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible,.sr:focus-visible{outline:2px solid var(--done);outline-offset:2px}
@@ -78,7 +63,7 @@ textarea{width:100%;min-height:140px;font:13px/1.4 ui-monospace,monospace;color:
 .btn{font:600 15px Inter,sans-serif;background:var(--ink);color:var(--bg);border:0;border-radius:8px;min-height:44px;padding:0 16px;cursor:pointer}
 pre{overflow-x:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:13px}
 .note{font-size:13px;color:var(--mute)}
-@media(max-width:1000px){.two,.top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1000px){.two{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){#map{height:520px}table{font-size:13px}th,td{padding:6px 4px}.hide-s{display:none}.sr{grid-template-columns:6.5em minmax(0,1fr) 6.5em}.sr .dt{display:none}}
 @media(prefers-reduced-motion:reduce){.t{transition:none}}
 </style>
@@ -86,15 +71,6 @@ pre{overflow-x:auto;background:var(--bg);border:1px solid var(--line);border-rad
 <body>
 <header class="band">
   <h1 id="title">Project map</h1>
-  <p class="sub" id="sub">Loading data …</p>
-  <div class="top">
-    <div class="kpis" id="kpis"></div>
-    <figure class="fc">
-      <h3>Forecast for the whole project</h3>
-      <div class="fig" id="fc"><svg id="fcs" aria-label="Burn-up chart with completion forecast"></svg></div>
-      <figcaption>Green: story points done. Dashed: forecast at average velocity. Band: range from the average of the worst <span class="vn">3</span> to the best <span class="vn">3</span> of the last <span class="vm">8</span> sprints. Scope as of today.</figcaption>
-    </figure>
-  </div>
   <div class="bar">
     <label><span class="note">Highlight sprint </span><select id="spr"><option value="">None</option></select></label>
     <input type="search" id="q" placeholder="Search ticket or keyword" aria-label="Search">
@@ -121,8 +97,7 @@ pre{overflow-x:auto;background:var(--bg);border:1px solid var(--line);border-rad
   <div class="panel">
     <h2>How to read the map</h2>
     <p>Each tile is a task; its area matches its story points. Epics form the groups; tasks without an epic sit in their own dashed group. Click a group name to zoom in.</p>
-    <p><b>Colour:</b> green = done, blue = in progress, grey = to do. Hatched = no story points yet (a default value is assumed). In the percentages, a task in progress counts as half done; the forecast counts only finished tasks.</p>
-    <p><b>Forecast:</b> story points not yet finished divided by the average velocity of the last <span class="vn">3</span> closed sprints, counted in whole sprints from the end of the active one. The range uses the average of the <span class="vn">3</span> best and the <span class="vn">3</span> worst of the last <span class="vm">8</span> sprints. If the scope grows, the date moves. The number of sprints is set with <code>jira_export.py --velocity-sprints / --range-sprints</code> or, to try it out, in the address: <code>?velocity=5&amp;range=10</code>.</p>
+    <p><b>Colour:</b> green = done, blue = in progress, grey = to do. Hatched = no story points yet (a default value is assumed). In the percentages, a task in progress counts as half done.</p>
     <p><b>Highlight sprint:</b> the map always shows the whole project; the tasks of the selected sprint get a yellow outline. A dashed outline means the task was in that sprint but continued in a later one.</p>
     <details>
       <summary>Load your own data</summary>
@@ -146,7 +121,7 @@ pre{overflow-x:auto;background:var(--bg);border:1px solid var(--line);border-rad
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const LOC='en-GB',DAY=864e5,NOEPIC='no-epic';
+const LOC='en-GB',NOEPIC='no-epic';
 const fmt=(x,d=0)=>Number(x).toLocaleString(LOC,{maximumFractionDigits:d,minimumFractionDigits:d});
 const pd=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]):null};
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -193,7 +168,7 @@ function sample(){
 }
 
 /* ---------- State ---------- */
-let D=null,zoom=null,q='',spr='',F=null;
+let D=null,zoom=null,q='',spr='';
 const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
 const u=()=>esc(D.unit||'SP');
 const pl=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
@@ -206,30 +181,6 @@ function sprintStats(){
   const a=D.issues;
   return D.sprints.map(s=>{const k=String(s.id),m=a.filter(i=>i.sprints.includes(k)),own=m.filter(i=>last(i)===k);
     return{...s,k,plan:sum(m,i=>i.estimate),done:sum(own.filter(i=>i.cat==='done'),i=>i.estimate),part:sum(own.filter(i=>i.cat==='doing'),i=>i.estimate*i.progress),mv:sum(m.filter(i=>last(i)!==k),i=>i.estimate)}});
-}
-
-/* How many closed sprints go into the forecast: address (?velocity=5&range=10) before data file before default.
-   n = sprints for the velocity, m = window for the range (best n / worst n of the last m). */
-function windows(){
-  const p=new URLSearchParams(location.search),f=D.forecast||{};
-  const int=(v,d)=>{v=parseInt(v,10);return v>=1&&v<=52?v:d};
-  const pn=int(p.get('velocity'),0),pm=int(p.get('range'),0);
-  const n=pn||int(f.velocitySprints,3),m=Math.max(n,pm||int(f.rangeSprints,Math.max(8,2*n)));
-  return{n,m,url:!!(pn||pm)};
-}
-
-/* Forecast for the whole team and project, independent of filters. Only finished tasks count, like the velocity. */
-function forecast(){
-  const all=D.issues,T=sum(all,i=>i.estimate),Dn=sum(all.filter(i=>i.cat==='done'),i=>i.estimate),rest=Math.max(0,T-Dn),st=sprintStats();
-  const{n:N,m:M,url}=windows();
-  const closed=st.filter(s=>s.state==='closed'),c=closed.slice(-N);
-  const f={T,Dn,rest,st,closed,N,M,url};if(!c.length)return f;
-  const mean=a=>sum(a,v=>v)/a.length,vs=c.map(s=>s.done),avg=mean(vs);
-  const w=closed.slice(-M).map(s=>s.done).sort((a,b)=>a-b),k=Math.min(N,w.length);   // best N / worst N of the last M
-  const cur=st.find(s=>s.state==='active')||closed[closed.length-1];
-  const starts=st.map(s=>pd(s.start)).filter(Boolean),len=starts.length>1?Math.round((starts[starts.length-1]-starts[starts.length-2])/DAY):14;
-  const end=v=>{if(v<=0||!pd(cur.end))return null;const n=Math.max(1,Math.ceil(rest/v));return{n,d:addDays(pd(cur.end),(n-(cur.state==='active'?1:0))*len)}};
-  return Object.assign(f,{avg,nv:vs.length,nw:w.length,likely:end(avg),early:end(mean(w.slice(-k))),late:end(mean(w.slice(0,k)))});
 }
 
 function setData(d){
@@ -250,15 +201,6 @@ function setData(d){
   readHash();render();
 }
 
-function kpis(){
-  const a=D.issues,T=sum(a,i=>i.estimate),Dn=sum(a,i=>i.estimate*i.progress),pct=T?Dn/T*100:0,un=D.unit||'SP';
-  const done=a.filter(i=>i.cat==='done').length,L=F.likely;
-  const range=F.early&&F.late&&+F.early.d!==+F.late.d?`range ${dm(F.early.d)} – ${dmy(F.late.d)}`:'';
-  const fcTile=F.rest<=0?['main','Done','all story points completed','']:L?['main',dmy(L.d),'estimated completion',`<span class="d">${range||'in about '+pl(L.n,'sprint')}</span>`]:['main','–','no forecast yet',`<span class="d">needs at least one closed sprint</span>`];
-  $('#title').textContent=D.project;
-  $('#sub').textContent=L&&F.rest>0?`${fmt(F.rest)} ${un} still open. At an average of ${fmt(F.avg)} ${un} per sprint (last ${F.nv}) that is about ${pl(L.n,'sprint')}.`:`By ticket count it would be ${fmt(a.length?done/a.length*100:0)}%.`;
-  $('#kpis').innerHTML=tiles([fcTile,['',fmt(pct)+'%','of story points done',`<span class="d">${done} of ${pl(a.length,'task')}</span>`],['',`${fmt(F.Dn)} / ${fmt(T)} ${u()}`,'finished / scope',`<span class="d">${fmt(F.rest)} ${u()} open</span>`],['',F.avg!=null?`${fmt(F.avg)} ${u()}`:'–','average per sprint',F.avg!=null?`<span class="d">last ${pl(F.nv,'closed sprint')}</span>`:'']]);
-}
 const sname=()=>spr==='none'?'the backlog':SP(spr)?.name||'sprint';
 function sprintInfo(st){
   const el=$('#sinfo');el.hidden=!spr;if(!spr){el.innerHTML='';return}
@@ -268,37 +210,10 @@ function sprintInfo(st){
     :`<b>Backlog</b> · ${pl(a.length,'task')} without sprint, ${fmt(T)} ${u()}`;
   el.innerHTML=`<i class="sw" style="background:var(--open);outline:3px solid var(--hl);outline-offset:-3px"></i><span>${what}</span><button id="clr">Clear highlight</button>`;
 }
-const tiles=a=>a.map(([c,n,l,d])=>`<div class="kpi ${c}"><div class="num">${n}</div><div class="l">${l}</div>${d}</div>`).join('');
-
-/* ---------- Burn-up with forecast ---------- */
-function drawForecast(){
-  const s=$('#fcs'),W=s.clientWidth,H=s.clientHeight;if(!D||!W||!H)return;
-  const t0=today(),st=F.st,first=st.length&&pd(st[0].start)?pd(st[0].start):addDays(t0,-90);
-  const base=sum(D.issues.filter(i=>!i.sprints.length&&i.cat==='done'),i=>i.estimate);
-  const pts=[[first,base]];let cum=base;for(const c of F.closed){cum+=c.done;if(pd(c.end))pts.push([pd(c.end),cum])}
-  pts.push([t0,F.Dn]);
-  const endX=F.late?.d||F.likely?.d||t0,x1=addDays(endX>t0?endX:t0,14);
-  const m={l:44,r:W<520?12:20,t:34,b:26},x=d3.scaleTime().domain([first,x1]).range([m.l,W-m.r]),y=d3.scaleLinear().domain([0,F.T*1.12||1]).nice().range([H-m.b,m.t]);
-  const P=(d,v)=>`${x(d).toFixed(1)},${y(v).toFixed(1)}`;let h='';
-  for(const v of y.ticks(4))h+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${m.l-6}" y="${y(v)+4}" text-anchor="end">${fmt(v)}</text>`;
-  const xt=x.ticks(W<520?3:6);for(const d of xt)h+=`<text x="${x(d)}" y="${H-6}" text-anchor="middle">${d.toLocaleDateString(LOC,{month:'short',year:d.getMonth()===0||d===xt[0]?'2-digit':undefined})}</text>`;
-  h+=`<path d="M${P(first,0)} L${pts.map(p=>P(p[0],p[1])).join(' L')} L${P(t0,0)} Z" fill="var(--done)" opacity=".22"/><polyline points="${pts.map(p=>P(p[0],p[1])).join(' ')}" fill="none" stroke="var(--done)" stroke-width="2.5"/>`;
-  h+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(F.T)}" y2="${y(F.T)}" stroke="var(--ink)" stroke-dasharray="5 4"/><text x="${m.l+6}" y="${y(F.T)-7}">Scope ${fmt(F.T)} ${esc(D.unit||'SP')}</text>`;
-  if(F.early&&F.late&&F.rest>0)h+=`<path d="M${P(t0,F.Dn)} L${P(F.early.d,F.T)} L${P(F.late.d,F.T)} Z" fill="var(--done)" opacity=".16"/>`;
-  h+=`<line x1="${x(t0)}" x2="${x(t0)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--mute)" stroke-width="1"/><text x="${x(t0)-6}" y="${H-m.b-8}" text-anchor="end">Today</text>`;
-  if(F.likely&&F.rest>0){const lx=x(F.likely.d);
-    h+=`<line x1="${x(t0)}" y1="${y(F.Dn)}" x2="${lx}" y2="${y(F.T)}" stroke="var(--done)" stroke-width="2" stroke-dasharray="6 4"/><line x1="${lx}" x2="${lx}" y1="${y(F.T)}" y2="${H-m.b}" stroke="var(--ink)" stroke-width="1.5"/><circle cx="${lx}" cy="${y(F.T)}" r="5" fill="var(--ink)"/>`;
-    const lab=`Est. ${dm(F.likely.d)}`,anc=lx>W-90?'end':lx<m.l+60?'start':'middle';
-    h+=`<text class="k" x="${lx}" y="${m.t-12}" text-anchor="${anc}">${lab}</text>`;
-  }
-  s.innerHTML=h;
-}
 
 function render(){
-  F=forecast();const st=F.st;kpis();drawForecast();sprintInfo(st);
-  document.querySelectorAll('.vn').forEach(e=>e.textContent=F.N);document.querySelectorAll('.vm').forEach(e=>e.textContent=F.M);
-  $('#src').textContent=(D.sample?'Sample data (fictional project). jira_export.py provides the real data.':`As of ${D.generated||'unknown'}`)
-    +(F.url?` · Forecast from the address: velocity of the last ${F.N}, range from the last ${F.M} sprints.`:'');
+  const st=sprintStats();$('#title').textContent=D.project;sprintInfo(st);
+  $('#src').textContent=D.sample?'Sample data (fictional project). jira_export.py provides the real data.':`As of ${D.generated||'unknown'}`;
   const box=$('#map'),W=box.clientWidth,H=box.clientHeight;
   const by=new Map();
   for(const i of D.issues){if(!by.has(i.epic))by.set(i.epic,{key:i.epic,name:i.epicName,children:[]});by.get(i.epic).children.push(i)}
@@ -372,7 +287,6 @@ $('#spr').addEventListener('change',e=>setSpr(e.target.value));
 $('#q').addEventListener('input',e=>{q=e.target.value.trim();render()});
 addEventListener('hashchange',()=>{if(D){readHash();render()}});
 const ro=new ResizeObserver(()=>D&&render());ro.observe(map);
-const roFc=new ResizeObserver(()=>D&&F&&drawForecast());roFc.observe($('#fc'));
 function loadText(t){try{const d=JSON.parse(t);setData(d);$('#err').textContent='Loaded: '+pl(d.issues.length,'task')+'.';try{localStorage.setItem('pm-data2',t)}catch(_){}}catch(x){$('#err').textContent='Error: '+x.message}}
 $('#load').addEventListener('click',()=>loadText($('#paste').value));
 $('#file').addEventListener('change',e=>{const f=e.target.files[0];if(f)f.text().then(loadText)});
